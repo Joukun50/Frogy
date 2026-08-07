@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการข้อมูลนักศึกษา</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-family: "Sarabun", "Noto Sans Thai", sans-serif;
+            background: #eef2ff;
+            color: #1f2937;
+            --surface: #ffffff;
+            --surface-muted: #f8fafc;
+            --border: rgba(148, 163, 184, 0.35);
+            --primary: #2563eb;
+            --primary-strong: #1e40af;
+            --accent: #38bdf8;
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --radius: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            min-height: 100%;
+            background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 36%), #eef2ff;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .container {
+            width: min(1200px, 100%);
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+            padding: 30px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }
+
+        .header-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 28%), linear-gradient(180deg, rgba(59, 130, 246, 0.08), transparent);
+            pointer-events: none;
+        }
+
+        .header-title {
+            position: relative;
+            z-index: 1;
+            margin: 0;
+            font-size: clamp(2rem, 3.5vw, 3.25rem);
+            line-height: 1.05;
+            color: var(--primary-strong);
+        }
+
+        .header-subtitle {
+            position: relative;
+            z-index: 1;
+            margin-top: 12px;
+            color: #475569;
+            max-width: 840px;
+            font-size: 1rem;
+        }
+
+        .section-title {
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 1.2rem;
+            color: #111827;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .form-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .input-field,
+        .input-search {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px 18px;
+            font-size: 1rem;
+            color: #0f172a;
+            background: #ffffff;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-field:focus,
+        .input-search:focus {
+            outline: none;
+            border-color: rgba(37, 99, 235, 0.6);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 14px;
+            padding: 14px 22px;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: transform 0.17s ease, box-shadow 0.17s ease, background-color 0.17s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 22px rgba(15, 23, 42, 0.12);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: #64748b;
+            color: #ffffff;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #0f172a;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--primary-strong);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 620px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 18px 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+            vertical-align: middle;
+        }
+
+        thead tr {
+            background: linear-gradient(90deg, var(--primary), #3b82f6);
+            color: #ffffff;
+        }
+
+        tbody tr:hover {
+            background: rgba(15, 23, 42, 0.04);
+        }
+
+        tbody tr td:last-child {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .small-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .small-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn-edit {
+            background: #fbbf24;
+            color: #0f172a;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .empty-state {
+            padding: 28px 16px;
+            text-align: center;
+            color: #475569;
+            font-size: 0.98rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <section class="card header-card">
+            <h1 class="header-title">ระบบจัดการข้อมูลนักศึกษา</h1>
+            <p class="header-subtitle">ออกแบบให้ใช้งานได้บนทุกแพลตฟอร์ม ทั้งมือถือ, แท็บเล็ต และคอมพิวเตอร์ พร้อมบันทึกข้อมูลด้วย Local Storage</p>
+        </section>
+
+        <section class="card">
+            <h2 class="section-title">กรอกข้อมูลนักศึกษา</h2>
+            <div class="form-grid">
+                <input id="studentId" class="input-field" type="text" placeholder="รหัสนักศึกษา">
+                <input id="studentName" class="input-field" type="text" placeholder="ชื่อ-นามสกุล">
+                <input id="studentMajor" class="input-field" type="text" placeholder="สาขาวิชา">
+            </div>
+            <div class="button-group">
+                <button type="button" id="saveButton" class="btn btn-primary" onclick="saveStudent()">บันทึกข้อมูล</button>
+                <button type="button" class="btn btn-secondary" onclick="clearForm()">ล้างข้อมูล</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div style="display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center; margin-bottom:22px;">
+                <input id="search" class="input-search" type="text" placeholder="ค้นหารหัสนักศึกษา หรือ ชื่อ" oninput="renderStudents()">
+                <span class="badge">ทั้งหมด <strong id="totalStudent">0</strong> คน</span>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>รหัสนักศึกษา</th>
+                            <th>ชื่อ-นามสกุล</th>
+                            <th>สาขาวิชา</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const studentIdInput = document.getElementById('studentId');
+        const studentNameInput = document.getElementById('studentName');
+        const studentMajorInput = document.getElementById('studentMajor');
+        const searchInput = document.getElementById('search');
+        const studentTable = document.getElementById('studentTable');
+        const totalStudent = document.getElementById('totalStudent');
+        const saveButton = document.getElementById('saveButton');
+
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let editIndex = -1;
+
+        function saveToStorage() {
+            localStorage.setItem('students', JSON.stringify(students));
+        }
+
+        function saveStudent() {
+            const id = studentIdInput.value.trim();
+            const name = studentNameInput.value.trim();
+            const major = studentMajorInput.value.trim();
+
+            if (!id || !name || !major) {
+                alert('กรุณากรอกข้อมูลให้ครบ');
+                return;
+            }
+
+            if (editIndex === -1) {
+                const duplicate = students.some(student => student.id === id);
+                if (duplicate) {
+                    alert('รหัสนักศึกษานี้มีอยู่แล้ว');
+                    return;
+                }
+                students.push({ id, name, major });
+            } else {
+                students[editIndex] = { id, name, major };
+                editIndex = -1;
+            }
+
+            saveToStorage();
+            renderStudents();
+            clearForm();
+        }
+
+        function editStudent(index) {
+            const student = students[index];
+            studentIdInput.value = student.id;
+            studentNameInput.value = student.name;
+            studentMajorInput.value = student.major;
+            editIndex = index;
+            saveButton.textContent = 'อัปเดตข้อมูล';
+            studentIdInput.focus();
+        }
+
+        function deleteStudent(index) {
+            const student = students[index];
+            const confirmed = confirm(`ต้องการลบข้อมูลของ ${student.name} หรือไม่ ?`);
+            if (!confirmed) return;
+            students.splice(index, 1);
+            saveToStorage();
+            renderStudents();
+        }
+
+        function clearForm() {
+            studentIdInput.value = '';
+            studentNameInput.value = '';
+            studentMajorInput.value = '';
+            editIndex = -1;
+            saveButton.textContent = 'บันทึกข้อมูล';
+        }
+
+        function renderStudents() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            let html = '';
+            let count = 0;
+
+            students.forEach((student, index) => {
+                const matches = student.id.toLowerCase().includes(keyword) || student.name.toLowerCase().includes(keyword);
+                if (!matches) return;
+                count += 1;
+                html += `
+                    <tr>
+                        <td>${student.id}</td>
+                        <td>${student.name}</td>
+                        <td>${student.major}</td>
+                        <td>
+                            <button type="button" class="small-btn btn-edit" onclick="editStudent(${index})">แก้ไข</button>
+                            <button type="button" class="small-btn btn-delete" onclick="deleteStudent(${index})">ลบ</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if (count === 0) {
+                html = `
+                    <tr>
+                        <td class="empty-state" colspan="4">ไม่มีข้อมูลที่ตรงกับการค้นหา</td>
+                    </tr>
+                `;
+            }
+
+            studentTable.innerHTML = html;
+            totalStudent.textContent = students.length;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStudents();
+        });
+    </script>
+</body>
+</html>
+                            
